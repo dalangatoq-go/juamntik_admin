@@ -98,7 +98,7 @@
     const p = PG[S.page];
     D = null;
     if (!p.load) { shell(p.view()); return; }
-    shell('<div class="em" style="padding-top:60px">Memuat…</div>');
+    shell(window.Loader.html('Memuat data'));
     try {
       const d = await p.load();
       if (my !== seq) return;
@@ -183,6 +183,7 @@
     }
   };
   async function reloadKoor() {
+    const lk = $('#lk'); if (lk) lk.innerHTML = window.Loader.html('Memuat', { mini: true });
     try { D = await api.get('/koordinator', { q: S.q, status: S.f }); const e = $('#lk'); if (e) e.innerHTML = koorList(D); }
     catch (e) { toast(errMsg(e)); }
   }
