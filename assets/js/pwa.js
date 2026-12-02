@@ -1,4 +1,3 @@
-
 /* UMANTIK Warakas: PWA (install, izin, pull-to-refresh tanpa kembali ke splash) */
 (function () {
   'use strict';
@@ -34,7 +33,6 @@
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
     return { el: bg, close: close };
   }
-
   var busy = false;
   var queue = [];
   function run(fn) {
@@ -66,7 +64,7 @@
 
   function showInstall(force) {
     if (!installAllowed(force)) return;
-    if (!deferred && !isIOS) return;
+    if (!deferred && !isIOS) return; // browser belum menawarkan install
     run(function (done) {
       var iosSteps = '<ol class="um-steps"><li>Ketuk tombol <b>Bagikan</b> di Safari.</li><li>Pilih <b>Tambah ke Layar Utama</b>.</li><li>Ketuk <b>Tambah</b>.</li></ol>';
       var s = sheet(
@@ -103,32 +101,26 @@
 
   /* ---------- Popup perizinan ---------- */
   var PERMS = [
-    {
-      id: 'notifications', name: 'Notifikasi', desc: 'Kabar terbaru dan pengingat dari UMANTIK.',
+    { id: 'notifications', name: 'Notifikasi', desc: 'Kabar terbaru dan pengingat dari UMANTIK.',
       supported: function () { return 'Notification' in window; },
       state: function () { return Notification.permission === 'default' ? 'prompt' : Notification.permission; },
-      ask: function () { return Notification.requestPermission(); }
-    },
-    {
-      id: 'geolocation', name: 'Lokasi', desc: 'Mencatat lokasi saat Anda mengirim laporan.',
+      ask: function () { return Notification.requestPermission(); } },
+    { id: 'geolocation', name: 'Lokasi', desc: 'Mencatat lokasi saat Anda mengirim laporan.',
       supported: function () { return 'geolocation' in navigator; },
       ask: function () {
         return new Promise(function (res) {
           navigator.geolocation.getCurrentPosition(function () { res('granted'); },
             function (err) { res(err.code === 1 ? 'denied' : 'prompt'); }, { timeout: 15000 });
         });
-      }
-    },
-    {
-      id: 'camera', name: 'Kamera', desc: 'Mengambil foto sebagai lampiran.',
+      } },
+    { id: 'camera', name: 'Kamera', desc: 'Mengambil foto sebagai lampiran.',
       supported: function () { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
       ask: function () {
         return navigator.mediaDevices.getUserMedia({ video: true }).then(function (st) {
           st.getTracks().forEach(function (t) { t.stop(); });
           return 'granted';
         }).catch(function (err) { return err && err.name === 'NotAllowedError' ? 'denied' : 'prompt'; });
-      }
-    }
+      } }
   ];
 
   function queryState(p) {
@@ -196,13 +188,11 @@
     }
     return window.pageYOffset || document.documentElement.scrollTop || 0;
   }
-
   function place(y, op) {
     var top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
     ptr.style.transform = 'translateY(' + (y - 60 + 12) + 'px) rotate(' + (y * 4) + 'deg)';
     ptr.style.opacity = op;
   }
-
   document.addEventListener('touchstart', function (e) {
     if (refreshing || e.touches.length !== 1) return;
     if (document.querySelector('.um-sheet-bg')) return;
@@ -210,24 +200,21 @@
     tracking = scrollTopOf(scroller) <= 0;
     startY = e.touches[0].clientY; pull = 0;
   }, { passive: true });
-
   document.addEventListener('touchmove', function (e) {
     if (!tracking || refreshing) return;
     var dy = e.touches[0].clientY - startY;
     if (dy <= 0) { tracking = dy === 0 ? tracking : false; return; }
     if (scrollTopOf(scroller) > 0) { tracking = false; return; }
     pull = Math.min(dy * 0.5, 110);
-    if (e.cancelable) e.preventDefault();
+    if (e.cancelable) e.preventDefault(); // cegah refresh bawaan browser
     if (!ptr.parentNode) document.body.appendChild(ptr);
     place(pull, Math.min(pull / THRESH, 1));
   }, { passive: false });
-
   document.addEventListener('touchend', function () {
     if (!tracking) return;
     tracking = false;
     if (pull >= THRESH) doRefresh(); else reset();
   });
-
   document.addEventListener('touchcancel', function () { tracking = false; reset(); });
 
   function reset() {
@@ -236,7 +223,6 @@
     ptr.style.transform = 'translateY(-60px)'; ptr.style.opacity = 0;
     setTimeout(function () { ptr.style.transition = ''; refreshing = false; if (ptr.parentNode) ptr.remove(); }, 220);
   }
-
   function doRefresh() {
     refreshing = true;
     ptr.classList.add('spin');
@@ -248,16 +234,16 @@
     try {
       if (typeof window.UMANTIK_onRefresh === 'function') task = window.UMANTIK_onRefresh();
     } catch (err) { console.warn(err); }
+    // Aplikasi juga bisa mendengarkan event ini dan memanggil detail.done()
     document.dispatchEvent(new CustomEvent('umantik:refresh', { detail: { done: finish } }));
     Promise.resolve(task).then(finish, finish);
-    setTimeout(finish, 8000);
+    setTimeout(finish, 8000); // batas aman
   }
 
   /* ---------- Pemicu awal ---------- */
   window.addEventListener('load', function () {
     setTimeout(function () { showPermissions(false); }, 3500);
   });
-
   window.UmantikPWA = {
     showInstall: function () { showInstall(true); },
     showPermissions: function () { showPermissions(true); }
