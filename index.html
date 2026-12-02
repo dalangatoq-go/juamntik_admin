@@ -1,24 +1,642 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#4f46e5">
-<title>UMANTIK Warakas</title>
-<link rel="stylesheet" href="assets/css/app.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>Koordinator</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827;
+      --surface: #192438;
+      --surface-2: #22314a;
+      --text: #f7f9ff;
+      --muted: #aab7ca;
+      --accent: #5c8dff;
+      --accent-2: #3973f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(69, 112, 202, .23), transparent 48%),
+        linear-gradient(160deg, #17243a 0%, var(--bg) 58%, #0b1220 100%);
+      color: var(--text);
+      font-family: Roboto, "Google Sans", "Segoe UI", Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: clamp(12px, 3vh, 28px) 0;
+    }
+
+    .top-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #bdc9dc;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #50d6a0;
+      box-shadow: 0 0 12px rgba(80, 214, 160, .7);
+    }
+
+    .hero {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+      padding: 12px 0;
+    }
+
+    .app-icon-wrap {
+      width: clamp(94px, 25vw, 122px);
+      height: clamp(94px, 25vw, 122px);
+      border-radius: 30px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #345b9e, #20385f);
+      border: 1px solid rgba(255,255,255,.15);
+      box-shadow:
+        0 18px 50px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.2);
+      overflow: hidden;
+      margin-bottom: clamp(20px, 4vh, 34px);
+    }
+
+    .app-icon {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fallback-icon {
+      font-size: 46px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -3px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 8vw, 36px);
+      line-height: 1.12;
+      letter-spacing: -.8px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      max-width: 310px;
+      margin: 13px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .feature-list {
+      width: 100%;
+      display: grid;
+      gap: 11px;
+      margin-top: clamp(22px, 4vh, 34px);
+      text-align: left;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 58px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #a9c5ff;
+      background: rgba(92,141,255,.14);
+      font-size: 17px;
+    }
+
+    .feature-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .feature-text span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .bottom {
+      width: 100%;
+      flex: 0 0 auto;
+    }
+
+    .install-main {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 20px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 9px 25px rgba(57,115,246,.28);
+      transition: transform .15s ease, opacity .15s ease;
+    }
+
+    .install-main:active,
+    .modal-button:active {
+      transform: scale(.98);
+    }
+
+    .install-main:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .install-status {
+      min-height: 18px;
+      margin-top: 12px;
+      color: #9eacc1;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .footer {
+      margin-top: 12px;
+      color: #71819a;
+      font-size: 10px;
+      letter-spacing: .3px;
+    }
+
+    /* POPUP INSTALASI */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        22px
+        max(20px, env(safe-area-inset-bottom));
+      background: rgba(3, 8, 18, .76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      padding: 27px 22px 21px;
+      border-radius: 27px;
+      text-align: center;
+      background: linear-gradient(160deg, #24344f, #172338);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 25px 80px rgba(0,0,0,.48);
+      transform: translateY(15px) scale(.97);
+      transition: transform .22s ease;
+    }
+
+    .modal-overlay.show .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-symbol {
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 17px;
+      border-radius: 21px;
+      background: rgba(92,141,255,.17);
+      border: 1px solid rgba(130,169,255,.2);
+      color: #b8ceff;
+      font-size: 28px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -.3px;
+    }
+
+    .modal p {
+      margin: 10px 0 21px;
+      color: #b5c2d5;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .modal-button {
+      width: 100%;
+      min-height: 49px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .modal-later {
+      width: 100%;
+      min-height: 43px;
+      margin-top: 7px;
+      border-radius: 14px;
+      background: transparent;
+      color: #aebbd0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .help-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(3,8,18,.8);
+      backdrop-filter: blur(10px);
+      visibility: hidden;
+      opacity: 0;
+      transition: .2s ease;
+    }
+
+    .help-overlay.show {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .help-card {
+      width: 100%;
+      max-width: 350px;
+      padding: 24px;
+      border-radius: 24px;
+      background: #1b2940;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .help-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+
+    .help-card p {
+      color: #bac6d8;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .help-card button {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      color: white;
+      background: var(--accent-2);
+      font-weight: 700;
+    }
+
+    @media (max-height: 650px) {
+      .screen { padding-top: 5px; padding-bottom: 5px; }
+      .app-icon-wrap { margin-bottom: 14px; }
+      .feature-list { gap: 7px; margin-top: 15px; }
+      .feature { min-height: 49px; padding: 7px 11px; }
+      .feature-icon { width: 31px; height: 31px; flex-basis: 31px; }
+      .subtitle { margin-top: 8px; }
+    }
+
+    @media (max-width: 340px) {
+      .feature-text span { font-size: 10px; }
+      .feature { gap: 9px; }
+    }
+  </style>
 </head>
+
 <body>
-<div id="app"></div>
-<noscript>Aplikasi membutuhkan JavaScript.</noscript>
-<script src="assets/js/loader.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/icons.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+  <main class="screen">
+    <div class="top-label">
+      <span class="status-dot"></span>
+      APLIKASI RESMI
+    </div>
+
+    <section class="hero">
+      <div class="app-icon-wrap">
+        <img
+          class="app-icon"
+          src="./icons/icon-192.png"
+          alt="Logo Koordinator"
+          onerror="this.style.display='none';document.getElementById('fallbackIcon').style.display='block';"
+        >
+        <span id="fallbackIcon" class="fallback-icon" style="display:none">K</span>
+      </div>
+
+      <h1>Koordinator</h1>
+      <p class="subtitle">
+        Akses aplikasi lebih cepat dan nyaman langsung dari layar utama perangkat Anda.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-icon">⌂</div>
+          <div class="feature-text">
+            <strong>Langsung dari layar utama</strong>
+            <span>Buka aplikasi seperti aplikasi Android lainnya.</span>
+          </div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-text">
+            <strong>Akses lebih praktis</strong>
+            <span>Tidak perlu mencari alamat website setiap saat.</span>
+          </div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">▣</div>
+          <div class="feature-text">
+            <strong>Tampilan layar penuh</strong>
+            <span>Pengalaman penggunaan lebih fokus dan nyaman.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <button id="installMain" class="install-main" type="button">
+        Periksa kesiapan instalasi
+      </button>
+
+      <div id="installStatus" class="install-status" aria-live="polite">
+        Menyiapkan aplikasi untuk perangkat Anda…
+      </div>
+
+      <div class="footer">KOORDINATOR · APLIKASI WEB</div>
+    </section>
+  </main>
+
+  <!-- POPUP INSTALL RESMI CHROME -->
+  <div id="installModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-symbol">↓</div>
+      <h2 id="modalTitle">Pasang Koordinator?</h2>
+      <p>
+        Tambahkan Koordinator ke layar utama agar dapat dibuka lebih cepat
+        seperti aplikasi pada perangkat Anda.
+      </p>
+      <button id="confirmInstall" class="modal-button" type="button">
+        Instal aplikasi
+      </button>
+      <button id="dismissInstall" class="modal-later" type="button">
+        Nanti saja
+      </button>
+    </div>
+  </div>
+
+  <!-- PETUNJUK JIKA BROWSER TIDAK MENYEDIAKAN PROMPT -->
+  <div id="helpModal" class="help-overlay" aria-hidden="true">
+    <div class="help-card" role="dialog" aria-modal="true">
+      <h2>Instalasi belum tersedia</h2>
+      <p id="helpText">
+        Buka halaman ini menggunakan Google Chrome. Jika aplikasi memenuhi
+        persyaratan instalasi, Chrome akan menyediakan pilihan instalasi.
+      </p>
+      <button id="closeHelp" type="button">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const installMain = document.getElementById("installMain");
+      const installStatus = document.getElementById("installStatus");
+      const installModal = document.getElementById("installModal");
+      const confirmInstall = document.getElementById("confirmInstall");
+      const dismissInstall = document.getElementById("dismissInstall");
+      const helpModal = document.getElementById("helpModal");
+      const helpText = document.getElementById("helpText");
+      const closeHelp = document.getElementById("closeHelp");
+
+      let deferredPrompt = null;
+      let promptAvailable = false;
+
+      const isStandalone = () =>
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      function showInstallPopup() {
+        if (isStandalone()) return;
+        installModal.classList.add("show");
+        installModal.setAttribute("aria-hidden", "false");
+      }
+
+      function hideInstallPopup() {
+        installModal.classList.remove("show");
+        installModal.setAttribute("aria-hidden", "true");
+      }
+
+      function showHelp(message) {
+        helpText.textContent = message;
+        helpModal.classList.add("show");
+        helpModal.setAttribute("aria-hidden", "false");
+      }
+
+      function hideHelp() {
+        helpModal.classList.remove("show");
+        helpModal.setAttribute("aria-hidden", "true");
+      }
+
+      function setInstalledState() {
+        deferredPrompt = null;
+        promptAvailable = false;
+        hideInstallPopup();
+        installMain.disabled = true;
+        installMain.textContent = "Aplikasi sudah terpasang";
+        installStatus.textContent = "Koordinator siap digunakan dari layar utama perangkat.";
+      }
+
+      if (isStandalone()) {
+        setInstalledState();
+      } else {
+        installMain.textContent = "Menunggu kesiapan instalasi";
+        installStatus.textContent = "Pastikan menggunakan browser yang mendukung instalasi PWA.";
+      }
+
+      /*
+       * Chrome mengirim event ini ketika PWA memenuhi syarat instalasi.
+       * Event disimpan sampai pengguna menekan tombol instalasi.
+       */
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+
+        if (isStandalone()) return;
+
+        deferredPrompt = event;
+        promptAvailable = true;
+
+        installMain.disabled = false;
+        installMain.textContent = "Pasang aplikasi";
+        installStatus.textContent = "Aplikasi siap dipasang pada perangkat ini.";
+
+        showInstallPopup();
+      });
+
+      async function startInstall() {
+        if (isStandalone()) {
+          setInstalledState();
+          return;
+        }
+
+        if (!deferredPrompt || !promptAvailable) {
+          const isChrome = /Chrome/i.test(navigator.userAgent) &&
+                           !/Edg|OPR|SamsungBrowser/i.test(navigator.userAgent);
+
+          if (!isChrome) {
+            showHelp("Untuk instalasi otomatis, buka halaman ini melalui Google Chrome Android. Browser lain mungkin tidak menyediakan prompt instalasi yang sama.");
+          } else {
+            showHelp("Chrome belum menyediakan prompt instalasi. Pastikan situs menggunakan HTTPS, manifest dan ikon tersedia, serta service worker berhasil aktif. Jika semua syarat terpenuhi, opsi instalasi akan muncul otomatis.");
+          }
+          return;
+        }
+
+        const promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        promptAvailable = false;
+        hideInstallPopup();
+
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+
+          if (choice && choice.outcome === "accepted") {
+            installStatus.textContent = "Permintaan instalasi diterima. Menyiapkan aplikasi…";
+          } else {
+            installStatus.textContent = "Instalasi dibatalkan. Anda dapat mencoba kembali jika Chrome menyediakan opsi instalasi.";
+          }
+        } catch (error) {
+          installStatus.textContent = "Chrome tidak dapat membuka dialog instalasi saat ini.";
+        }
+      }
+
+      installMain.addEventListener("click", () => {
+        if (promptAvailable) {
+          showInstallPopup();
+        } else {
+          startInstall();
+        }
+      });
+
+      confirmInstall.addEventListener("click", startInstall);
+
+      dismissInstall.addEventListener("click", () => {
+        hideInstallPopup();
+        installStatus.textContent = "Instalasi ditunda. Tekan Pasang aplikasi untuk mencoba kembali.";
+      });
+
+      closeHelp.addEventListener("click", hideHelp);
+
+      window.addEventListener("appinstalled", () => {
+        setInstalledState();
+      });
+
+      window.matchMedia("(display-mode: standalone)").addEventListener?.("change", (event) => {
+        if (event.matches) setInstalledState();
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .then(() => {
+              if (!isStandalone() && !promptAvailable) {
+                installStatus.textContent = "Menunggu konfirmasi kesiapan instalasi dari Chrome…";
+              }
+            })
+            .catch(() => {
+              installStatus.textContent = "Layanan aplikasi belum aktif. Periksa konfigurasi service worker.";
+            });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
